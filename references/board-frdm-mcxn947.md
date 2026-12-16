@@ -92,9 +92,9 @@ west flash
 
 # 串口（★ 已验证 SOP：by-id 通配符 + grabserial，-e 5 = 抓 5 秒退出）
 grabserial -d /dev/serial/by-id/usb-NXP_Semiconductors_MCU-LINK_FRDM-MCXN947* -b 115200 -e 5
-# ⚠️ 中文/UTF-8 输出用技能自带工具 tools/serial_monitor.py（grabserial 平替，字节透明）
-/home/hero/zephyrproject/.venv/bin/python3 ~/.claude/skills/zephyr-skill/tools/serial_monitor.py \
-    -d /dev/serial/by-id/usb-NXP_Semiconductors_MCU-LINK_FRDM-MCXN947* -b 115200 -e 5
+# ⚠️ 中文/UTF-8 输出用技能自带工具 ../tools/serial_monitor.py（grabserial 平替，字节透明）
+/home/hero/zephyrproject/.venv/bin/python3 <skill_dir>/tools/serial_monitor.py \
+    -d '/dev/serial/by-id/usb-NXP_Semiconductors_MCU-LINK_FRDM-MCXN947*' -b 115200 -e 5
 # 备选：交互式监视
 python -m serial.tools.miniterm /dev/ttyACM0 115200
 

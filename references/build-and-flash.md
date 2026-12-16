@@ -55,7 +55,7 @@ west boards | grep -iE "mcxn947|esp32s3|stm32|nucleo|weact"
 | `-p always` | 完全清理后构建（pristine），删除缓存 |
 | `-p auto` | 自动判断（默认） |
 | `-b <板名>` | 目标板（单核板直接板名；多核板三段式，如 `frdm_mcxn947/mcxn947/cpu0`、`esp32s3_devkitc/esp32s3/procpu`） |
-| `--sysbuild` | ★ 开启 MCUboot 后必须加（否则只编应用不编引导程序） |
+| `--sysbuild` | ★ 开启 MCUboot 后必须加（`prj.conf` 含 `CONFIG_BOOTLOADER_MCUBOOT=y` 或 `sysbuild.conf` 含 `SB_CONFIG_BOOTLOADER_MCUBOOT=y`），详见 [mcuboot-sysbuild.md](./mcuboot-sysbuild.md) |
 
 ### 构建配置工具
 
@@ -110,10 +110,10 @@ west flash                                    # 默认 runner 为 stm32cubeprogr
 # ★ NXP — FRDM-MCXN947 首选（已验证）：by-id 通配符 + grabserial，-e 5 = 抓取 5 秒后退出
 grabserial -d /dev/serial/by-id/usb-NXP_Semiconductors_MCU-LINK_FRDM-MCXN947* -b 115200 -e 5
 
-# ★★ 输出含中文/UTF-8 时必须用技能自带工具 tools/serial_monitor.py（grabserial 平替，字节透明）
-/home/hero/zephyrproject/.venv/bin/python3 ~/.claude/skills/zephyr-skill/tools/serial_monitor.py \
-    -d /dev/serial/by-id/usb-NXP_Semiconductors_MCU-LINK_FRDM-MCXN947* -b 115200 -e 5
-#   参数: -d 设备(支持通配符) / -b 波特率(默认115200) / -e 抓 N 秒后退出 / -o 同时存原始字节日志
+# ★★ 输出含中文/UTF-8 时必须用技能自带工具 ../tools/serial_monitor.py（grabserial 平替，字节透明）
+/home/hero/zephyrproject/.venv/bin/python3 <skill_dir>/tools/serial_monitor.py \
+    -d '/dev/serial/by-id/usb-NXP_Semiconductors_MCU-LINK_FRDM-MCXN947*' -b 115200 -e 5
+#   参数: -l 列出串口 / -d 设备(支持通配符) / -b 波特率(默认115200) / -e 抓 N 秒后退出 / -o 存原始日志
 
 # 通用（NXP / ST）备选：miniterm 交互式监视
 python -m serial.tools.miniterm /dev/ttyACM0 115200

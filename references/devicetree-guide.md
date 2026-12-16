@@ -1,6 +1,6 @@
 # Zephyr 设备树配置指南
 
-> 适用于本机 Zephyr 4.4.2 + NXP MCX 系列（FRDM-MCXN947）等通用板卡
+> 适用于本机 Zephyr 4.4.2，覆盖 NXP（MCX 系列）/ Espressif（ESP32-S3）/ ST（STM32 系列）多厂商板卡
 
 ---
 
@@ -19,6 +19,7 @@
 
 - NXP MCX 系列：`<外设>_<信号>_<PIO端口引脚>`，定义在板卡 `*-pinctrl.dtsi` 中
   - 例：`flexcomm4_uart` 控制台 UART，`pinmux = <FC4_P0_PIO1_8>`（P1_8 RX）
+- Espressif ESP32-S3：定义在 `*-pinctrl.dtsi`，通过 `pinmux = <UART1_TX_GPIO17>` 等矩阵映射（⛔ 禁用 GPIO35/36/37）
 - STM32 系列：`<外设>_<信号>_<端口><引脚>`，如 `usart1_tx_pa9`
 
 > ★ 查找方法：`grep -r "pinctrl" <板卡目录>/*-pinctrl.dtsi`，或用 `west build` 后查看预处理生成的 `build/zephyr/zephyr.dts`。
@@ -90,6 +91,24 @@
 
 ---
 
+## SPI — 总线与从设备
+
+```dts
+/* [SPI] 启用 SPI 控制器并挂载从设备节点（供 SPI_DT_SPEC_GET 引用） */
+&flexcomm3 {
+	status = "okay";
+	cs-gpios = <&gpio0 10 GPIO_ACTIVE_LOW>;
+
+	my_spi_dev: spi-dev@0 {
+		compatible = "vnd,spi-device";
+		reg = <0>;
+		spi-max-frequency = <4000000>;
+	};
+};
+```
+
+---
+
 ## PWM — 脉宽调制
 
 ```dts
@@ -98,6 +117,19 @@
 	status = "okay";
 	pinctrl-0 = <&flexpwm1_pwm0_pio1_2>;
 	pinctrl-names = "default";
+};
+
+/* [PWM LED] 导出 pwm_led0 别名供 PWM_DT_SPEC_GET(DT_ALIAS(pwm_led0)) 引用 */
+/ {
+	pwmleds {
+		compatible = "pwm-leds";
+		pwm_led_0: pwm_led_0 {
+			pwms = <&flexpwm1 0 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
+		};
+	};
+	aliases {
+		pwm-led0 = &pwm_led_0;
+	};
 };
 ```
 
@@ -119,8 +151,17 @@
 	#size-cells = <0>;
 	channel@0 {
 		reg = <0>;  /* 通道 0 */
-		zephyr,channel-type = "SINGLE_ENDED";
-		zephyr,input-positive = <0>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,resolution = <12>;
+	};
+};
+
+/* [ADC 绑定] 通过 zephyr,user 导出通道，供 ADC_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), 0) 引用 */
+/ {
+	zephyr,user {
+		io-channels = <&adc0 0>;
 	};
 };
 ```
